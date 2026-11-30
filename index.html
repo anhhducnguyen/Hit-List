@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" id="theme-color" content="#fbfaff">
+<meta name="description" content="A tiny local-first todo list with anime impact effects, built with Sakuga VFX.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1a4a'/%3E%3Cpath d='M32 8l6 17 17 6-17 6-6 17-6-17-17-6 17-6z' fill='%23ff5fa8'/%3E%3C/svg%3E">
+<title>Hit List — Sakuga Todo</title>
+<script>
+  // Set the theme before the stylesheet loads so a dark page never flashes light.
+  (() => {
+    const key = 'sakuga-theme';
+    let dark;
+    try {
+      const saved = localStorage.getItem(key);
+      dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    } catch {
+      dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = dark ? '#131022' : '#fbfaff';
+  })();
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="masthead__copy">
+      <p class="eyebrow"><span aria-hidden="true">✦</span> Sakuga Todo <span class="eyebrow__date" id="today"></span></p>
+      <h1>Hit List<span class="title-dot" aria-hidden="true">.</span></h1>
+      <p class="lede">Small tasks, big impact. Nothing leaves this browser.</p>
+    </div>
+    <div class="masthead__side">
+      <div class="theme-control">
+        <span class="theme-control__label" aria-hidden="true">Dark</span>
+        <sakuga-toggle id="theme-toggle" label="Dark mode"></sakuga-toggle>
+      </div>
+      <div class="stat-card" aria-live="polite" aria-atomic="true">
+        <span class="stat-card__num" id="stat-done">0</span>
+        <span class="stat-card__slash" aria-hidden="true">/</span>
+        <span class="stat-card__total" id="stat-total">0</span>
+        <span class="stat-card__label">done</span>
+      </div>
+    </div>
+  </header>
+
+  <script>
+    // The toggle is not upgraded yet, so set its initial state before its script runs.
+    if (document.documentElement.dataset.theme === 'dark') {
+      document.getElementById('theme-toggle')?.setAttribute('checked', '');
+    }
+  </script>
+
+  <main>
+    <div class="entry-grid">
+      <section class="panel add-panel" aria-labelledby="add-title">
+        <div class="panel-head">
+          <h2 id="add-title">Add a task</h2>
+          <span class="panel-index" aria-hidden="true">Add</span>
+        </div>
+
+        <form class="add-form" id="add-form" novalidate>
+          <div class="add-field">
+            <sakuga-input
+              id="todo-input"
+              label="New task"
+              placeholder="What needs doing?"
+              autocomplete="off"></sakuga-input>
+            <p class="field-hint" id="field-hint" role="alert" hidden></p>
+          </div>
+          <sakuga-button id="add-btn" type="submit">Add task</sakuga-button>
+        </form>
+
+        <div class="add-tip">
+          <p class="add-tip__copy">
+            <strong>One hit at a time.</strong>
+            <span>Tick a box to fire the effects.</span>
+          </p>
+          <span class="add-tip__word" aria-hidden="true">ドン!</span>
+        </div>
+
+        <p class="panel-note">Press <kbd>Enter</kbd> to add. Saved on this device.</p>
+        <p class="storage-note" id="storage-note" hidden>Local storage is unavailable, so tasks will disappear when this tab closes.</p>
+      </section>
+
+      <section class="panel progress-panel" id="progress-panel" aria-labelledby="progress-title" hidden>
+        <div class="panel-head">
+          <h2 id="progress-title">Daily progress</h2>
+          <span class="panel-index" aria-hidden="true">Track</span>
+        </div>
+        <p class="progress-caption" id="progress-caption">0 of 0 done</p>
+        <sakuga-progress id="progress" label="Tasks completed"></sakuga-progress>
+      </section>
+    </div>
+
+    <section class="panel list-panel" aria-labelledby="list-title">
+      <div class="panel-head list-head">
+        <div>
+          <h2 id="list-title">Your hit list</h2>
+          <p class="panel-sub" id="active-caption">0 active</p>
+        </div>
+        <span class="panel-index" aria-hidden="true">List</span>
+      </div>
+
+      <sakuga-tabs id="filter-tabs" label="Filter tasks">
+        <option value="all">All</option>
+        <option value="active">Active</option>
+        <option value="done">Done</option>
+      </sakuga-tabs>
+
+      <ul class="todo-list" id="todo-list"></ul>
+
+      <div class="empty" id="empty" hidden>
+        <div class="empty__burst" aria-hidden="true">ドン!</div>
+        <p class="empty__title" id="empty-title">No hits yet.</p>
+        <p class="empty__text" id="empty-text">Add your first task and give it a proper entrance.</p>
+      </div>
+
+      <footer class="list-foot">
+        <p id="foot-count">0 of 0 done</p>
+        <sakuga-button id="clear-btn" variant="secondary" type="button">Clear completed</sakuga-button>
+      </footer>
+    </section>
+  </main>
+
+  <footer class="page-foot">
+    <p>Built with <a href="https://github.com/finktheartist/sakuga-vfx" target="_blank" rel="noopener noreferrer">Sakuga VFX</a>. Everything stays in your browser.</p>
+  </footer>
+</div>
+
+<sakuga-toast id="toast" duration="2.6"></sakuga-toast>
+
+<noscript>
+  <p class="noscript">This todo list needs JavaScript to run.</p>
+</noscript>
+
+<script src="vendor/sakuga/input.js"></script>
+<script src="vendor/sakuga/button.js"></script>
+<script src="vendor/sakuga/checkbox.js"></script>
+<script src="vendor/sakuga/tabs.js"></script>
+<script src="vendor/sakuga/progress.js"></script>
+<script src="vendor/sakuga/toast.js"></script>
+<script src="vendor/sakuga/toggle.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
